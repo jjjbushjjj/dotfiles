@@ -1,0 +1,54 @@
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defvar
+  tap-time 200
+  hold-time 200
+)
+
+(defsrc
+  q w e r t y u i o p
+  caps a s d f g h j k l ;
+  z x c v b n m , . /
+)
+
+(defalias
+  ;; Caps Word active for 2000ms (2 seconds) of idle time
+  cw (caps-word 2000)
+
+  ;; Typing layer switcher to prevent accidental mods during fast key rolls
+  tap (multi
+    (layer-switch nomods)
+    (on-idle-fakekey to-base tap 20)
+  )
+
+  ;; Left-hand modifiers (activate immediately if a right-hand key is pressed)
+  a (tap-hold-release-keys $tap-time $hold-time (multi a @tap) lmet (q w e r t a s d f g z x c v b))
+  s (tap-hold-release-keys $tap-time $hold-time (multi s @tap) lalt (q w e r t a s d f g z x c v b))
+  d (tap-hold-release-keys $tap-time $hold-time (multi d @tap) lctl (q w e r t a s d f g z x c v b))
+  f (tap-hold-release-keys $tap-time $hold-time (multi f @tap) lsft (q w e r t a s d f g z x c v b))
+
+  ;; Right-hand modifiers (activate immediately if a left-hand key is pressed)
+  j (tap-hold-release-keys $tap-time $hold-time (multi j @tap) rsft (y u i o p h j k l ; n m , . /))
+  k (tap-hold-release-keys $tap-time $hold-time (multi k @tap) rctl (y u i o p h j k l ; n m , . /))
+  l (tap-hold-release-keys $tap-time $hold-time (multi l @tap) ralt (y u i o p h j k l ; n m , . /))
+  ; (tap-hold-release-keys $tap-time $hold-time (multi ; @tap) rmet (y u i o p h j k l ; n m , . /))
+)
+
+(deffakekeys
+  to-base (layer-switch base)
+)
+
+(deflayer base
+  q   w  e  r  t  y  u  i  o  p
+  @cw @a @s @d @f g  h  @j @k @l @;
+  z   x  c  v  b  n  m  ,  .  /
+)
+
+(deflayer nomods
+  q  w e r t y u i o p
+  _  a s d f g h j k l ;
+  z  x c v b n m , . /
+)
+
